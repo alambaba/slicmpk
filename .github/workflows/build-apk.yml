@@ -38,11 +38,8 @@ jobs:
       - name: Grant Gradle Permission
         
 
-      - name: Check Gradle Version
-        run: ./gradlew --version
-
       - name: Build Debug APK
-        run: ./gradlew --no-daemon assembleDebug
+  run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
