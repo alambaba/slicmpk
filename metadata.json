@@ -1,0 +1,6 @@
+{
+  "name": "State Life Ledger",
+  "description": "Commercial building revenue calculator for rent, utility recovery, other income, unit tenant summaries, monthly and yearly income statements, tax filing records, Google Sheets import, and customizable A4 PDF and Excel exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

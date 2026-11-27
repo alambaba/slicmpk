@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">State Life Ledger</string>
+    <string name="tagline_commercial_accounting">Commercial Building Revenue, Statements &amp; Tax Ledger</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="tab_overview">Overview</string>
+    <string name="tab_ledger">Unit Ledger</string>
+    <string name="tab_reports">Statements</string>
+    <string name="tab_tax_export">Tax &amp; Export</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="empty_records_title">No Unit Records for This Period</string>
+    <string name="empty_records_subtitle">Sync from a Google Sheet link, import an Excel/CSV file, or add a commercial unit entry to generate monthly statements.</string>
+</resources>

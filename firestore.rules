@@ -1,0 +1,237 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isNonNegNumber(v) {
+      return (v is int || v is float) && v >= 0 && v <= 100000000000;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidBuildingProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.buildingNumber is string && data.buildingNumber.size() <= 40 &&
+        data.buildingSubtitle is string && data.buildingSubtitle.size() <= 160 &&
+        data.currencyCode is string && data.currencyCode.size() >= 1 && data.currencyCode.size() <= 10 &&
+        data.templateStyle in ['EXECUTIVE_CLASSIC', 'MODERN_MINIMAL', 'COMPACT_AUDIT'] &&
+        data.accentTheme in ['EMERALD_GOLD', 'NAVY_SLATE', 'CHARCOAL', 'BURGUNDY'] &&
+        data.showLogo is bool &&
+        data.showSignatures is bool &&
+        data.showKpiSummary is bool &&
+        data.footerNote is string && data.footerNote.size() <= 240 &&
+        data.googleSheetUrl is string && data.googleSheetUrl.size() <= 1000;
+    }
+
+    function isValidUnitRecord(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.unitCode is string && data.unitCode.size() >= 1 && data.unitCode.size() <= 40 &&
+        data.floor is string && data.floor.size() <= 40 &&
+        data.tenantName is string && data.tenantName.size() >= 1 && data.tenantName.size() <= 120 &&
+        data.tenantContact is string && data.tenantContact.size() <= 80 &&
+        data.leaseRef is string && data.leaseRef.size() <= 60 &&
+        data.year is int && data.year >= 2000 && data.year <= 2100 &&
+        data.month is int && data.month >= 1 && data.month <= 12 &&
+        isNonNegNumber(data.rentBilled) &&
+        isNonNegNumber(data.rentCollected) &&
+        isNonNegNumber(data.utilityBilled) &&
+        isNonNegNumber(data.utilityRecovered) &&
+        isNonNegNumber(data.otherIncomeBilled) &&
+        isNonNegNumber(data.otherIncomeCollected) &&
+        isNonNegNumber(data.openingArrears) &&
+        data.notes is string && data.notes.size() <= 500 &&
+        data.source in ['MANUAL', 'GOOGLE_SHEET', 'EXCEL_IMPORT'];
+    }
+
+    function isValidMonthlyExpense(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.year is int && data.year >= 2000 && data.year <= 2100 &&
+        data.month is int && data.month >= 1 && data.month <= 12 &&
+        data.category in ['UTILITY_OUTFLOW', 'MAINTENANCE', 'STAFF_SECURITY', 'ADMIN_INSURANCE', 'PROPERTY_TAX', 'OTHER_EXPENSE'] &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 200 &&
+        isNonNegNumber(data.amount) &&
+        data.vendor is string && data.vendor.size() <= 120;
+    }
+
+    function isValidTaxRecord(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.fiscalYear is int && data.fiscalYear >= 2000 && data.fiscalYear <= 2100 &&
+        data.taxpayerName is string && data.taxpayerName.size() <= 120 &&
+        data.taxIdNumber is string && data.taxIdNumber.size() <= 60 &&
+        data.taxRegime in ['CORPORATE_PROPERTY', 'INDIVIDUAL_AOP', 'STANDARD_COMMERCIAL'] &&
+        data.includeUtilityRecoveryInGross is bool &&
+        (data.statutoryRepairRatePercent is int || data.statutoryRepairRatePercent is float) &&
+        data.statutoryRepairRatePercent >= 0 && data.statutoryRepairRatePercent <= 100 &&
+        (data.taxRatePercent is int || data.taxRatePercent is float) &&
+        data.taxRatePercent >= 0 && data.taxRatePercent <= 100 &&
+        isNonNegNumber(data.municipalPropertyTax) &&
+        isNonNegNumber(data.insuranceAndAdminDeduction) &&
+        isNonNegNumber(data.depreciationDeduction) &&
+        isNonNegNumber(data.otherAllowableDeductions) &&
+        isNonNegNumber(data.advanceTaxWithheld) &&
+        data.filingStatus in ['DRAFT', 'UNDER_REVIEW', 'FILED'] &&
+        data.filingReference is string && data.filingReference.size() <= 80 &&
+        data.notes is string && data.notes.size() <= 1000;
+    }
+
+    match /users/{userId}/building_profile/{profileId} {
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(profileId) &&
+        incoming().keys().hasAll([
+          'userId', 'buildingNumber', 'buildingSubtitle', 'currencyCode',
+          'templateStyle', 'accentTheme', 'showLogo', 'showSignatures',
+          'showKpiSummary', 'footerNote', 'googleSheetUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'buildingNumber', 'buildingSubtitle', 'currencyCode',
+          'templateStyle', 'accentTheme', 'showLogo', 'showSignatures',
+          'showKpiSummary', 'footerNote', 'googleSheetUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidBuildingProfile(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(profileId) &&
+        isValidBuildingProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'buildingNumber', 'buildingSubtitle', 'currencyCode',
+          'templateStyle', 'accentTheme', 'showLogo', 'showSignatures',
+          'showKpiSummary', 'footerNote', 'googleSheetUrl', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(profileId);
+    }
+
+    match /users/{userId}/unit_records/{recordId} {
+      allow get: if isOwner(userId) && isValidId(recordId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(recordId) &&
+        incoming().keys().hasAll([
+          'userId', 'unitCode', 'floor', 'tenantName', 'tenantContact', 'leaseRef',
+          'year', 'month', 'rentBilled', 'rentCollected', 'utilityBilled',
+          'utilityRecovered', 'otherIncomeBilled', 'otherIncomeCollected',
+          'openingArrears', 'notes', 'source', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'unitCode', 'floor', 'tenantName', 'tenantContact', 'leaseRef',
+          'year', 'month', 'rentBilled', 'rentCollected', 'utilityBilled',
+          'utilityRecovered', 'otherIncomeBilled', 'otherIncomeCollected',
+          'openingArrears', 'notes', 'source', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidUnitRecord(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(recordId) &&
+        isValidUnitRecord(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'unitCode', 'floor', 'tenantName', 'tenantContact', 'leaseRef',
+          'year', 'month', 'rentBilled', 'rentCollected', 'utilityBilled',
+          'utilityRecovered', 'otherIncomeBilled', 'otherIncomeCollected',
+          'openingArrears', 'notes', 'source', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(recordId);
+    }
+
+    match /users/{userId}/monthly_expenses/{expenseId} {
+      allow get: if isOwner(userId) && isValidId(expenseId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(expenseId) &&
+        incoming().keys().hasAll([
+          'userId', 'year', 'month', 'category', 'description',
+          'amount', 'vendor', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'year', 'month', 'category', 'description',
+          'amount', 'vendor', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidMonthlyExpense(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(expenseId) &&
+        isValidMonthlyExpense(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'year', 'month', 'category', 'description',
+          'amount', 'vendor', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(expenseId);
+    }
+
+    match /users/{userId}/tax_records/{taxYearId} {
+      allow get: if isOwner(userId) && isValidId(taxYearId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(taxYearId) &&
+        incoming().keys().hasAll([
+          'userId', 'fiscalYear', 'taxpayerName', 'taxIdNumber', 'taxRegime',
+          'includeUtilityRecoveryInGross', 'statutoryRepairRatePercent', 'taxRatePercent',
+          'municipalPropertyTax', 'insuranceAndAdminDeduction', 'depreciationDeduction',
+          'otherAllowableDeductions', 'advanceTaxWithheld', 'filingStatus',
+          'filingReference', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'fiscalYear', 'taxpayerName', 'taxIdNumber', 'taxRegime',
+          'includeUtilityRecoveryInGross', 'statutoryRepairRatePercent', 'taxRatePercent',
+          'municipalPropertyTax', 'insuranceAndAdminDeduction', 'depreciationDeduction',
+          'otherAllowableDeductions', 'advanceTaxWithheld', 'filingStatus',
+          'filingReference', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidTaxRecord(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(taxYearId) &&
+        existing().filingStatus != 'FILED' &&
+        isValidTaxRecord(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fiscalYear', 'taxpayerName', 'taxIdNumber', 'taxRegime',
+          'includeUtilityRecoveryInGross', 'statutoryRepairRatePercent', 'taxRatePercent',
+          'municipalPropertyTax', 'insuranceAndAdminDeduction', 'depreciationDeduction',
+          'otherAllowableDeductions', 'advanceTaxWithheld', 'filingStatus',
+          'filingReference', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(taxYearId) && existing().filingStatus != 'FILED';
+    }
+  }
+}

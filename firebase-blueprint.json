@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "BuildingProfile": {
+      "title": "BuildingProfile",
+      "description": "Commercial building identity, PDF template customization, and Google Sheet sync configuration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "buildingNumber": { "type": "string", "description": "Building number inside State Life Building No (...)" },
+        "buildingSubtitle": { "type": "string", "description": "Address or subtitle printed under heading" },
+        "currencyCode": { "type": "string", "description": "Currency symbol/code such as PKR or USD" },
+        "templateStyle": { "type": "string", "enum": ["EXECUTIVE_CLASSIC", "MODERN_MINIMAL", "COMPACT_AUDIT"] },
+        "accentTheme": { "type": "string", "enum": ["EMERALD_GOLD", "NAVY_SLATE", "CHARCOAL", "BURGUNDY"] },
+        "showLogo": { "type": "boolean" },
+        "showSignatures": { "type": "boolean" },
+        "showKpiSummary": { "type": "boolean" },
+        "footerNote": { "type": "string" },
+        "googleSheetUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "buildingNumber",
+        "buildingSubtitle",
+        "currencyCode",
+        "templateStyle",
+        "accentTheme",
+        "showLogo",
+        "showSignatures",
+        "showKpiSummary",
+        "footerNote",
+        "googleSheetUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UnitMonthlyRecord": {
+      "title": "UnitMonthlyRecord",
+      "description": "Monthly rent, utility recovery, other income, and opening arrears for a commercial unit and tenant.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "unitCode": { "type": "string" },
+        "floor": { "type": "string" },
+        "tenantName": { "type": "string" },
+        "tenantContact": { "type": "string" },
+        "leaseRef": { "type": "string" },
+        "year": { "type": "integer" },
+        "month": { "type": "integer" },
+        "rentBilled": { "type": "number" },
+        "rentCollected": { "type": "number" },
+        "utilityBilled": { "type": "number" },
+        "utilityRecovered": { "type": "number" },
+        "otherIncomeBilled": { "type": "number" },
+        "otherIncomeCollected": { "type": "number" },
+        "openingArrears": { "type": "number" },
+        "notes": { "type": "string" },
+        "source": { "type": "string", "enum": ["MANUAL", "GOOGLE_SHEET", "EXCEL_IMPORT"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "unitCode",
+        "floor",
+        "tenantName",
+        "tenantContact",
+        "leaseRef",
+        "year",
+        "month",
+        "rentBilled",
+        "rentCollected",
+        "utilityBilled",
+        "utilityRecovered",
+        "otherIncomeBilled",
+        "otherIncomeCollected",
+        "openingArrears",
+        "notes",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MonthlyExpense": {
+      "title": "MonthlyExpense",
+      "description": "Building operating expense entry used for monthly and yearly income statements.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "year": { "type": "integer" },
+        "month": { "type": "integer" },
+        "category": {
+          "type": "string",
+          "enum": ["UTILITY_OUTFLOW", "MAINTENANCE", "STAFF_SECURITY", "ADMIN_INSURANCE", "PROPERTY_TAX", "OTHER_EXPENSE"]
+        },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "vendor": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "year",
+        "month",
+        "category",
+        "description",
+        "amount",
+        "vendor",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TaxFilingRecord": {
+      "title": "TaxFilingRecord",
+      "description": "Annual tax filing computation, deductions, withholding tax, and filing status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fiscalYear": { "type": "integer" },
+        "taxpayerName": { "type": "string" },
+        "taxIdNumber": { "type": "string" },
+        "taxRegime": { "type": "string", "enum": ["CORPORATE_PROPERTY", "INDIVIDUAL_AOP", "STANDARD_COMMERCIAL"] },
+        "includeUtilityRecoveryInGross": { "type": "boolean" },
+        "statutoryRepairRatePercent": { "type": "number" },
+        "taxRatePercent": { "type": "number" },
+        "municipalPropertyTax": { "type": "number" },
+        "insuranceAndAdminDeduction": { "type": "number" },
+        "depreciationDeduction": { "type": "number" },
+        "otherAllowableDeductions": { "type": "number" },
+        "advanceTaxWithheld": { "type": "number" },
+        "filingStatus": { "type": "string", "enum": ["DRAFT", "UNDER_REVIEW", "FILED"] },
+        "filingReference": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "fiscalYear",
+        "taxpayerName",
+        "taxIdNumber",
+        "taxRegime",
+        "includeUtilityRecoveryInGross",
+        "statutoryRepairRatePercent",
+        "taxRatePercent",
+        "municipalPropertyTax",
+        "insuranceAndAdminDeduction",
+        "depreciationDeduction",
+        "otherAllowableDeductions",
+        "advanceTaxWithheld",
+        "filingStatus",
+        "filingReference",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/building_profile/{profileId}": {
+      "schema": { "$ref": "#/entities/BuildingProfile" },
+      "description": "User-scoped commercial building settings and customizable PDF template profile."
+    },
+    "/users/{userId}/unit_records/{recordId}": {
+      "schema": { "$ref": "#/entities/UnitMonthlyRecord" },
+      "description": "User-scoped monthly rent, utility recovery, other income, and arrears records per unit."
+    },
+    "/users/{userId}/monthly_expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/MonthlyExpense" },
+      "description": "User-scoped monthly building operating expenses."
+    },
+    "/users/{userId}/tax_records/{taxYearId}": {
+      "schema": { "$ref": "#/entities/TaxFilingRecord" },
+      "description": "User-scoped annual tax filing records and deductions."
+    }
+  }
+}
