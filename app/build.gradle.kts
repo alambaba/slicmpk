@@ -1,5 +1,5 @@
-import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
-alias(libs.plugins.google.services)
+import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrateg
+id("com.google.gms.google-services")
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
